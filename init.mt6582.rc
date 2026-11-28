@@ -1,6 +1,8 @@
 import /init.mt6582.usb.rc
 
 on init
+    exec /system/bin/setenforce 0
+    export LD_PRELOAD "/system/lib/libshim_xlog.so /system/lib/libshim_audio.so"
     write /proc/bootprof "INIT:eMMC:Mount_START"
     exec /sbin/e2fsck -p /emmc@android
     # Mount /system rw first to give the filesystem a chance to save a checkpoint
@@ -65,7 +67,50 @@ on post-fs
     # mount shared so changes propagate into child namespaces
     mount rootfs rootfs / shared rec
     mount tmpfs tmpfs /mnt/secure private rec    
+
+on post-fs-data
+    #NVRAM FOR AUDIO and etc.
+    mkdir /data/nvram 2770 root nvram
+    chmod 0660 /mtd@nvram
+    chown root system /mtd@nvram
+
+    # Sensor
+    chmod 0660 /dev/hwmsensor
+    chmod 0660 /dev/msensor
+    chmod 0660 /dev/gsensor
+    chmod 0660 /dev/als_ps
+    chmod 0660 /dev/gyroscope
+    chmod 0660 /sys/class/misc/m_acc_misc/accenablenodata
+    chmod 0660 /sys/class/misc/m_acc_misc/accactive
+    chmod 0660 /sys/class/misc/m_acc_misc/accdelay
+    chmod 0660 /sys/class/misc/m_mag_misc/magactive
+    chmod 0660 /sys/class/misc/m_mag_misc/magdelay
+    chmod 0660 /sys/class/misc/m_mag_misc/magoactive
+    chmod 0660 /sys/class/misc/m_mag_misc/magodelay
+
+    chmod 0660 /sys/devices/platform/msensor/driver/cpsopmode
+    chmod 0660 /sys/devices/platform/msensor/driver/cpsreptxy
+    chmod 0660 /sys/devices/platform/msensor/driver/cpsreptz
+    chmod 0660 /sys/devices/platform/gsensor/driver/cpsopmode
+    chmod 0660 /sys/devices/platform/gsensor/driver/cpsrange
+    chown system system /dev/hwmsensor
+    chown system system /dev/msensor
+    chown system system /dev/gsensor
+    chown radio system /dev/als_ps
+    chown system system /dev/gyroscope
+    chown system /sys/class/misc/m_acc_misc/accenablenodata
+    chown system /sys/class/misc/m_acc_misc/accactive
+    chown system /sys/class/misc/m_acc_misc/accdelay
+    chown system /sys/class/misc/m_mag_misc/magactive
+    chown system /sys/class/misc/m_mag_misc/magdelay
+    chown system /sys/class/misc/m_mag_misc/magoactive
+    chown system /sys/class/misc/m_mag_misc/magodelay
     
+    #DRVBD/AUDIO RELATED
+    mknod /dev/devmap c 196 0;
+    chmod 0440 /dev/devmap
+    chown root system /dev/devmap
+
 on fs
     setprop ro.crypto.fuse_sdcard true
 
@@ -76,6 +121,7 @@ service fuse_sdcard1 /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw
     class late_start
     disabled
 
+#AUDIO RELATED
 service audio-daemon /system/bin/audiocmdservice_atci
     class main
     socket atci-audio stream 660 root system
@@ -83,12 +129,20 @@ service audio-daemon /system/bin/audiocmdservice_atci
     disabled
     oneshot
 
-service nvram_daemon /system/bin/nvram_daemon
+#NVRAMAGENT FOR AUDIO and etc.
+service NvRAMAgent /system/bin/nvram_agent_binder
+    user system
+    group system nvram
+
+#NVRAM_DAEMON FOR AUDIO and etc.
+service nvram_daemon /system/bin/nvram_daemon 
     class main
     user nvram
     group nvram system
     oneshot
 
-service NvRAMAgent /system/bin/nvram_agent_binder
-		user system
-		group system nvram
+#DRVBD FOR AUDIO, fixes funky audio on CM11
+service drvbd /system/bin/drvbd
+    class main
+    user system
+    group system

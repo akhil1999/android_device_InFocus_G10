@@ -59,7 +59,8 @@ PRODUCT_DEVICE := G10
 
 # shim / symbols
 PRODUCT_PACKAGES += \
-	libshim_xlog
+	libshim_xlog \
+	libshim_audio
 
 ADDITIONAL_DEFAULT_PROPERTIES += ro.secure=0 \
 ro.allow.mock.location=1 \
