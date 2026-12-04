@@ -7,13 +7,3 @@
 /emmc@android        /system       ext4      ro,noatime      wait
 /emmc@cache          /cache        ext4      noatime,nosuid,nodev,noauto_da_alloc     wait
 /emmc@usrdata        /data         ext4      noatime,nosuid,nodev,noauto_da_alloc     wait,encryptable=footer
-/emmc@protect_f      /protect_f    ext4      noatime,nosuid,nodev,noauto_da_alloc    wait,check
-/emmc@protect_s      /protect_s    ext4      noatime,nosuid,nodev,noauto_da_alloc    wait,check
-
-/devices/platform/mtk-msdc.1/mmc_host/mmc1      auto     auto    defaults voldmanaged=sdcard0:auto
-
-/dev/bootimg      /boot             emmc         defaults                     defaults
-/dev/nvram        /nvram            emmc         defaults                     defaults
-/dev/recovery     /recovery         emmc         defaults                     defaults
-/dev/uboot        /uboot            emmc         defaults                     defaults
-/dev/logo         /logo             emmc         defaults                     defaults

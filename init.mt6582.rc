@@ -3,31 +3,9 @@ import /init.mt6582.usb.rc
 on init
     exec /system/bin/setenforce 0
     export LD_PRELOAD "/system/lib/libshim_xlog.so /system/lib/libshim_audio.so"
-    write /proc/bootprof "INIT:eMMC:Mount_START"
-    exec /sbin/e2fsck -p /emmc@android
-    # Mount /system rw first to give the filesystem a chance to save a checkpoint
-    #mount ext4 emmc@android /system wait commit=1,data=journal,noauto_da_alloc
-    mount ext4 /emmc@android /system wait commit=1,noauto_da_alloc
 
-    # RIL need to do this before the folder /system changed to read only
-    chown radio system /system/etc/ril
-    chmod 0770 /system/etc/ril
-    chmod 0444 /system/etc/ril/oper.lis
-    # Wifi thermal need to chmod before system is changed to read only
-    chown root system /system/etc/throttle.sh
-    chmod 0750 /system/etc/throttle.sh
-    exec /system/bin/setup_fs emmc@cache emmc@usrdata
-    exec /sbin/e2fsck -pfD /emmc@usrdata
-    exec /sbin/tune2fs -O has_journal /emmc@usrdata
-    exec /system/bin/ext4_resize
-    mount ext4 /emmc@usrdata /data noatime nosuid nodev wait noauto_da_alloc,discard
-    exec /sbin/e2fsck -p /emmc@cache
-    exec /sbin/tune2fs -O has_journal /emmc@cache
-    mount ext4 /emmc@cache /cache noatime nosuid nodev wait noauto_da_alloc,discard
-    # mount cip partitions
-    exec /sbin/e2fsck -p /emmc@custom
-    mount ext4 /emmc@custom /custom
-    write /proc/bootprof "INIT:eMMC:Mount_END"
+on fs
+    mount_all fstab.mt6582
 
 # Change ION driver permission
     chmod 0644 /dev/ion
@@ -110,16 +88,6 @@ on post-fs-data
     mknod /dev/devmap c 196 0;
     chmod 0440 /dev/devmap
     chown root system /dev/devmap
-
-on fs
-    setprop ro.crypto.fuse_sdcard true
-
-service sdcard /system/bin/sdcard -u 1023 -g 1023 -l /data/media /mnt/shell/emulated
-    class late_start
-
-service fuse_sdcard1 /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/sdcard1 /storage/sdcard1
-    class late_start
-    disabled
 
 #AUDIO RELATED
 service audio-daemon /system/bin/audiocmdservice_atci
