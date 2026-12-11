@@ -1,3 +1,5 @@
 #
 # system.prop for G10
 #
+wifi.interface=wlan0
+ro.sf.lcd_density=320

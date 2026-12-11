@@ -8,7 +8,15 @@
 /dev/ashmem               0666   root       root
 /dev/binder               0666   root       root
 
-   #change partition permission
+#connectivity
+# Create char device file for WMT, GPS, BT, FM, WIFI
+#/dev/stpwmt              0660  system      system
+#/dev/wmtdetect           0660  system      system
+
+# WIFI
+#/dev/wmtWifi             0660  system      system
+
+#change partition permission
 /dev/preloader            0640   root       system
 /dev/bootimg              0640   root       system
 /dev/recovery             0640   root       system

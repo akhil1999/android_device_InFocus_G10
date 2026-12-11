@@ -51,7 +51,12 @@ PRODUCT_COPY_FILES += \
 	device/InFocus/G10/init.mt6582.rc:root/init.mt6582.rc \
 	device/InFocus/G10/init.mt6582.usb.rc:root/init.mt6582.usb.rc \
 	device/InFocus/G10/fstab.mt6582:root/fstab.mt6582 \
-	device/InFocus/G10/ueventd.mt6582.rc:root/ueventd.mt6582.rc
+	device/InFocus/G10/ueventd.mt6582.rc:root/ueventd.mt6582.rc \
+	device/InFocus/G10/wifi/p2p_supplicant_overlay.conf:/system/etc/wifi/p2p_supplicant_overlay.conf \
+	device/InFocus/G10/wifi/wpa_supplicant_CHT.conf:/system/etc/wifi/wpa_supplicant_CHT.conf \
+	device/InFocus/G10/wifi/wpa_supplicant.conf:/system/etc/wifi/wpa_supplicant.conf \
+	device/InFocus/G10/wifi/wpa_supplicant_CMCC.conf:/system/etc/wifi/wpa_supplicant_CMCC.conf \
+	device/InFocus/G10/wifi/wpa_supplicant_overlay.conf:/system/etc/wifi/wpa_supplicant_overlay.conf
 
 PRODUCT_BUILD_PROP_OVERRIDES += BUILD_UTC_DATE=0
 PRODUCT_NAME := full_G10
@@ -60,7 +65,9 @@ PRODUCT_DEVICE := G10
 # shim / symbols
 PRODUCT_PACKAGES += \
 	libshim_xlog \
-	libshim_audio
+	libshim_audio \
+	lib_driver_cmd_mt66xx \
+	libbt-vendor
 
 ADDITIONAL_DEFAULT_PROPERTIES += ro.secure=0 \
 ro.allow.mock.location=1 \
