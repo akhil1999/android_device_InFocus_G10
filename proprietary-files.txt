@@ -53,6 +53,7 @@ lib/libmtklimiter.so
 lib/libmtkshifter.so
 lib/libaudiodcrflt.so
 lib/libbluetoothdrv.so
+lib/libbluetooth_mtk.so
 lib/libtinyalsa.so
 bin/wmt_loader
 bin/wlan_loader
